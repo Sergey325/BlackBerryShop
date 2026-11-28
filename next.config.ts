@@ -12,8 +12,10 @@ const nextConfig: NextConfig = {
         }));
         const catalogCache = {
             source: "/catalog/:category/:productId?",
-            // Bound the time an already cached price or stock level can remain visible.
-            headers: [{key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=300"}],
+            headers: [
+                {key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=86400"},
+                {key: "Vercel-Cache-Tag", value: "storefront-catalog-pages"},
+            ],
             missing: [
                 {type: "header" as const, key: "next-action"},
                 {type: "cookie" as const, key: "__prerender_bypass"},

@@ -5,6 +5,7 @@ import {notifyTelegramAdmins} from "@/app/lib/telegram";
 import {hashSha256} from "@/app/lib/fbHash";
 import * as Sentry from "@sentry/nextjs";
 import {revalidateTag} from "next/cache";
+import {invalidateByTag} from "@vercel/functions";
 import {buildCatalogItemId} from "@/app/lib/catalogItemId";
 import {fiscalizeInitialOrder} from "@/app/lib/orderFiscalization";
 import {closeCheckboxShiftAfterLateReceipt, getCheckboxPaymentReceiptUrl} from "@/app/lib/checkbox";
@@ -77,6 +78,7 @@ export async function POST(request: Request) {
                 },
             });
             let shouldCountPromoCode = false;
+            let stockChanged = false;
 
             if (newStatus === "PAID") {
                 const paidTransition = await tx.order.updateMany({
@@ -131,7 +133,7 @@ export async function POST(request: Request) {
 
                 if (shouldCountPromoCode) {
                     for (const [productSizeId, requestedQuantity] of requestedByProductSizeId) {
-                        const updatedCount = await tx.$executeRaw`
+                        const updated = await tx.$queryRaw<{quantity: number | null}[]>`
                             UPDATE "ProductSize"
                             SET
                                 "quantity" = CASE
@@ -147,13 +149,15 @@ export async function POST(request: Request) {
                                 "id" = ${productSizeId}
                                 AND "available" = TRUE
                                 AND ("quantity" IS NULL OR "quantity" >= ${requestedQuantity})
+                            RETURNING "quantity"
                         `;
 
-                        if (updatedCount !== 1) {
+                        if (updated.length !== 1) {
                             throw new Error(
                                 `Insufficient stock for productSize ${productSizeId} in paid order ${existingOrder.id}`
                             );
                         }
+                        if (updated[0].quantity !== null && requestedQuantity > 0) stockChanged = true;
                     }
                 }
 
@@ -202,7 +206,8 @@ export async function POST(request: Request) {
 
             return {
                 order,
-                inventoryChanged: shouldCountPromoCode,
+                firstPaidTransition: shouldCountPromoCode,
+                stockChanged,
             };
         });
 
@@ -286,9 +291,10 @@ export async function POST(request: Request) {
 
         let order: CompleteStorefrontOrder = initialOrder;
 
-        if (transactionResult.inventoryChanged) {
+        if (transactionResult.stockChanged) {
             try {
                 revalidateTag("products", {expire: 0});
+                await invalidateByTag("storefront-catalog-pages");
             } catch (cacheError: unknown) {
                 console.error("Failed to invalidate product cache", cacheError);
 
@@ -358,7 +364,7 @@ export async function POST(request: Request) {
             }
         }
 
-        if (newStatus === "PAID" && transactionResult.inventoryChanged && process.env.VERCEL_ENV === "production") {
+        if (newStatus === "PAID" && transactionResult.firstPaidTransition && process.env.VERCEL_ENV === "production") {
             // Purchase is sent server-side through Meta Conversions API.
             try {
                 const purchaseContents: Array<{id: string; quantity: number}> = order.items.map((item) => {
@@ -437,7 +443,7 @@ export async function POST(request: Request) {
             }
         }
 
-        if (newStatus === "PAID" && transactionResult.inventoryChanged) {
+        if (newStatus === "PAID" && transactionResult.firstPaidTransition) {
             if (order.email !== process.env.EMAIL && order.email !== process.env.EMAIL2 && process.env.VERCEL_ENV === "production") {
                 try {
                     await notifyTelegramAdmins(

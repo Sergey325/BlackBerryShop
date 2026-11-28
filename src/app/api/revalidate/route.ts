@@ -1,6 +1,7 @@
 import {timingSafeEqual} from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import {revalidateTag} from "next/cache";
+import {invalidateByTag} from "@vercel/functions";
 import {NextResponse} from "next/server";
 
 const ALLOWED_CACHE_TAGS = ["products", "categories", "banners"] as const;
@@ -105,6 +106,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         tags.forEach((tag: CacheTag): void => {
             revalidateTag(tag, {expire: 0});
         });
+        if (tags.includes("products") || tags.includes("categories")) {
+            await invalidateByTag("storefront-catalog-pages");
+        }
 
         return NextResponse.json<RevalidationSuccessResponse>({
             revalidated: true,
