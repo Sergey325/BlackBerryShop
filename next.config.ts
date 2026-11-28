@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
             source,
             headers: [{key: "Cache-Control", value: "public, max-age=604800"}],
         }));
-        const productCache = {
-            source: "/catalog/:category/:productId",
+        const catalogCache = {
+            source: "/catalog/:category/:productId?",
             // Bound the time an already cached price or stock level can remain visible.
             headers: [{key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=300"}],
             missing: [
@@ -22,12 +22,12 @@ const nextConfig: NextConfig = {
         return [
             ...assetHeaders,
             {
-                ...productCache,
+                ...catalogCache,
                 has: [{type: "header", key: "accept", value: ".*text/html.*"}],
-                missing: [...productCache.missing, {type: "header", key: "rsc"}],
+                missing: [...catalogCache.missing, {type: "header", key: "rsc"}],
             },
             {
-                ...productCache,
+                ...catalogCache,
                 // Next includes the router-state hash in navigation URLs.
                 has: [
                     {type: "header", key: "rsc", value: "1"},
