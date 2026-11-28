@@ -78,7 +78,7 @@ export async function POST(request: Request) {
                 },
             });
             let shouldCountPromoCode = false;
-            let stockChanged = false;
+            let shouldRevalidateStock = false;
 
             if (newStatus === "PAID") {
                 const paidTransition = await tx.order.updateMany({
@@ -157,7 +157,10 @@ export async function POST(request: Request) {
                                 `Insufficient stock for productSize ${productSizeId} in paid order ${existingOrder.id}`
                             );
                         }
-                        if (updated[0].quantity !== null && requestedQuantity > 0) stockChanged = true;
+                        const remainingQuantity = updated[0].quantity;
+                        if (requestedQuantity > 0 && remainingQuantity !== null && remainingQuantity <= 10) {
+                            shouldRevalidateStock = true;
+                        }
                     }
                 }
 
@@ -207,7 +210,7 @@ export async function POST(request: Request) {
             return {
                 order,
                 firstPaidTransition: shouldCountPromoCode,
-                stockChanged,
+                shouldRevalidateStock,
             };
         });
 
@@ -291,7 +294,7 @@ export async function POST(request: Request) {
 
         let order: CompleteStorefrontOrder = initialOrder;
 
-        if (transactionResult.stockChanged) {
+        if (transactionResult.shouldRevalidateStock) {
             try {
                 revalidateTag("products", {expire: 0});
                 await invalidateByTag("storefront-catalog-pages");
