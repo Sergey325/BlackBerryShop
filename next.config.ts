@@ -6,10 +6,35 @@ const nextConfig: NextConfig = {
     // Resolve metadata before streaming so canonical links are in the initial <head>.
     htmlLimitedBots: /.*/,
     async headers() {
-        return ["/favicon.ico", "/header-logo-small.webp"].map(source => ({
+        const assetHeaders = ["/favicon.ico", "/header-logo-small.webp"].map(source => ({
             source,
             headers: [{key: "Cache-Control", value: "public, max-age=604800"}],
         }));
+        const productCache = {
+            source: "/catalog/:category/:productId",
+            // Bound the time an already cached price or stock level can remain visible.
+            headers: [{key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=300"}],
+            missing: [
+                {type: "header" as const, key: "next-action"},
+                {type: "cookie" as const, key: "__prerender_bypass"},
+            ],
+        };
+        return [
+            ...assetHeaders,
+            {
+                ...productCache,
+                has: [{type: "header", key: "accept", value: ".*text/html.*"}],
+                missing: [...productCache.missing, {type: "header", key: "rsc"}],
+            },
+            {
+                ...productCache,
+                // Next includes the router-state hash in navigation URLs.
+                has: [
+                    {type: "header", key: "rsc", value: "1"},
+                    {type: "query", key: "_rsc", value: ".+"},
+                ],
+            },
+        ];
     },
     images: {
         loader: "custom",
