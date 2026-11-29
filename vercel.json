@@ -1,4 +1,15 @@
 {
+  "routes": [
+    {
+      "src": "^/catalog/[^/]+(?:/[^/]+)?/?$",
+      "methods": ["GET", "HEAD"],
+      "continue": true,
+      "transforms": [
+        { "type": "request.query", "op": "delete", "target": { "key": "fbclid" } },
+        { "type": "request.query", "op": "delete", "target": { "key": { "pre": "utm_" } } }
+      ]
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/sync-cities",
