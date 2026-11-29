@@ -39,6 +39,7 @@ const ChooseVariant = ({ product, selectedProductColor, hasLining, isAvailable, 
 
     // Размер зависит от выбранного цвета
     const selectedSize = params.get("size") ?? "";
+    const needsSizeSelection = !selectedSize && selectedProductColor.sizes.length > 1;
     const colorIdFromUrl = params.get("colorId");
     const searchParamsString = params.toString();
 
@@ -105,11 +106,16 @@ const ChooseVariant = ({ product, selectedProductColor, hasLining, isAvailable, 
         window.history.replaceState(null, "", `?${qs.toString()}${window.location.hash}`);
     };
 
+    const showSizeSelectionToast = () => {
+        toast("Спочатку виберіть розмір", {
+            icon: "⚠️",
+            id: "select-product-size",
+        });
+    };
+
     const handleAddToCart = () => {
-        if (!selectedSize && selectedProductColor.sizes.length > 1) {
-            toast("Виберіть розмір", {
-                icon: "⚠️",
-            })
+        if (needsSizeSelection) {
+            showSizeSelectionToast();
             return
         }
         else if (!selectedSizeObj || !selectedSizeAvailable) {
@@ -301,6 +307,7 @@ const ChooseVariant = ({ product, selectedProductColor, hasLining, isAvailable, 
                             initialNumber={count}
                             max={maximumToAdd === 0 ? 1 : maximumToAdd}
                             disabled={!selectedSizeAvailable || maximumToAdd === 0}
+                            onDisabledClick={needsSizeSelection ? showSizeSelectionToast : undefined}
                             onChange={setCount}
                             onMaxReached={() => toast.error("Більше товару зараз немає в наявності")}
                         />
