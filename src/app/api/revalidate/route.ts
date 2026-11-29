@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/nextjs";
 import {revalidateTag} from "next/cache";
 import {invalidateByTag} from "@vercel/functions";
 import {NextResponse} from "next/server";
+import {refreshEditedProduct, refreshStockPages} from "@/app/lib/catalogRevalidation";
 
 const ALLOWED_CACHE_TAGS = ["products", "categories", "banners"] as const;
 
@@ -95,14 +96,25 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const tags: CacheTag[] | null = parseCacheTags(body);
 
-    if (!tags) {
-        return NextResponse.json<RevalidationErrorResponse>(
-            {error: `tags must contain one or more of: ${ALLOWED_CACHE_TAGS.join(", ")}`},
-            {status: 400}
-        );
-    }
-
     try {
+        if (body && typeof body === "object" && "action" in body) {
+            if ("tags" in body) return NextResponse.json({error: "Use either action or tags"}, {status: 400});
+            if (body.action === "stockChanged" && "changedSizeIds" in body) {
+                const ids: unknown = body.changedSizeIds;
+                if (Array.isArray(ids) && ids.length && ids.every(isPositiveId)) {
+                    return NextResponse.json({revalidated: await refreshStockPages([...new Set(ids)])});
+                }
+            }
+            if (body.action === "productUpdated" && "productId" in body && isPositiveId(body.productId)) {
+                const revalidated = await refreshEditedProduct(body.productId);
+                return revalidated ? NextResponse.json({revalidated}) :
+                    NextResponse.json({error: "Product not found"}, {status: 404});
+            }
+            return NextResponse.json({error: "Invalid catalog revalidation action or parameters"}, {status: 400});
+        }
+        if (!tags) {
+            return NextResponse.json({error: `Expected tags from: ${ALLOWED_CACHE_TAGS.join(", ")}`}, {status: 400});
+        }
         tags.forEach((tag: CacheTag): void => {
             revalidateTag(tag, {expire: 0});
         });
@@ -129,4 +141,8 @@ export async function POST(request: Request): Promise<NextResponse> {
             {status: 500}
         );
     }
+}
+
+function isPositiveId(value: unknown): value is number {
+    return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 2147483647;
 }

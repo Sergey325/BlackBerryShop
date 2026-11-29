@@ -14,7 +14,6 @@ const nextConfig: NextConfig = {
             source: "/catalog/:category/:productId?",
             headers: [
                 {key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=86400"},
-                {key: "Vercel-Cache-Tag", value: "storefront-catalog-pages"},
             ],
             missing: [
                 {type: "header" as const, key: "next-action"},
@@ -23,6 +22,18 @@ const nextConfig: NextConfig = {
         };
         return [
             ...assetHeaders,
+            {
+                source: catalogCache.source,
+                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages"}],
+            },
+            {
+                source: "/catalog/:category",
+                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages,storefront-category-:category"}],
+            },
+            {
+                source: "/catalog/:category/:id(\\d+)-:slug([^/]+)",
+                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages,storefront-product-:id"}],
+            },
             {
                 ...catalogCache,
                 has: [{type: "header", key: "accept", value: ".*text/html.*"}],

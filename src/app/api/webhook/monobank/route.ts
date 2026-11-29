@@ -4,8 +4,7 @@ import {createTTN} from "@/app/lib/novaposhta";
 import {notifyTelegramAdmins} from "@/app/lib/telegram";
 import {hashSha256} from "@/app/lib/fbHash";
 import * as Sentry from "@sentry/nextjs";
-import {revalidateTag} from "next/cache";
-import {invalidateByTag} from "@vercel/functions";
+import {LOW_STOCK_LIMIT, refreshStockPages} from "@/app/lib/catalogRevalidation";
 import {buildCatalogItemId} from "@/app/lib/catalogItemId";
 import {fiscalizeInitialOrder} from "@/app/lib/orderFiscalization";
 import {closeCheckboxShiftAfterLateReceipt, getCheckboxPaymentReceiptUrl} from "@/app/lib/checkbox";
@@ -78,7 +77,7 @@ export async function POST(request: Request) {
                 },
             });
             let shouldCountPromoCode = false;
-            let shouldRevalidateStock = false;
+            const lowStockSizeIds: number[] = [];
 
             if (newStatus === "PAID") {
                 const paidTransition = await tx.order.updateMany({
@@ -158,8 +157,8 @@ export async function POST(request: Request) {
                             );
                         }
                         const remainingQuantity = updated[0].quantity;
-                        if (requestedQuantity > 0 && remainingQuantity !== null && remainingQuantity <= 10) {
-                            shouldRevalidateStock = true;
+                        if (requestedQuantity > 0 && remainingQuantity !== null && remainingQuantity <= LOW_STOCK_LIMIT) {
+                            lowStockSizeIds.push(productSizeId);
                         }
                     }
                 }
@@ -210,7 +209,7 @@ export async function POST(request: Request) {
             return {
                 order,
                 firstPaidTransition: shouldCountPromoCode,
-                shouldRevalidateStock,
+                lowStockSizeIds,
             };
         });
 
@@ -294,10 +293,9 @@ export async function POST(request: Request) {
 
         let order: CompleteStorefrontOrder = initialOrder;
 
-        if (transactionResult.shouldRevalidateStock) {
+        if (transactionResult.lowStockSizeIds.length > 0) {
             try {
-                revalidateTag("products", {expire: 0});
-                await invalidateByTag("storefront-catalog-pages");
+                await refreshStockPages(transactionResult.lowStockSizeIds);
             } catch (cacheError: unknown) {
                 console.error("Failed to invalidate product cache", cacheError);
 
