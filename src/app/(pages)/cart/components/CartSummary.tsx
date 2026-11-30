@@ -268,6 +268,14 @@ const CartSummary = ({
                     disabled={isCheckingOut}
                 />
             </div>
+            <p className="pt-2 flex flex-col gap-1 mx-auto text-center">
+                <span className="text-[11px] sm:text-sm font-medium">
+                    Ми не телефонуємо для підтвердження замовлення
+                </span>
+                <span className="text-[10px] sm:text-[11px]">
+                    Якщо бажаєте, щоб ми з вами зв’язалися, вкажіть це в коментарі
+                </span>
+            </p>
         </div>
     );
 };
