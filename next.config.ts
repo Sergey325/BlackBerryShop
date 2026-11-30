@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
         const catalogCache = {
             source: "/catalog/:category/:productId?",
             headers: [
-                {key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=86400"},
+                {key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=172800"},
             ],
             missing: [
                 {type: "header" as const, key: "next-action"},
