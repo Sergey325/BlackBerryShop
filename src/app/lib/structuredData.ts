@@ -1,4 +1,5 @@
 import {absoluteUrl, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL} from "@/app/lib/seo";
+import {DISPATCH_TIME, DISPATCH_TIME_LABEL} from "@/app/lib/dispatchTime";
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const RETURN_POLICY_ID = `${SITE_URL}/#return-policy`;
@@ -48,8 +49,8 @@ export interface OnlineStoreJsonLd {
             "@type": "ServicePeriod";
             duration: {
                 "@type": "QuantitativeValue";
-                minValue: 1;
-                maxValue: 4;
+                minValue: number;
+                maxValue: number;
                 unitCode: "DAY";
             };
         };
@@ -107,14 +108,14 @@ export const ONLINE_STORE_JSON_LD: OnlineStoreJsonLd = {
         "@type": "ShippingService",
         "@id": SHIPPING_SERVICE_ID,
         name: "Доставка Новою Поштою",
-        description: "Доставка у відділення та поштомати Нової Пошти по всій Україні. Відправлення протягом 1–4 робочих днів; вартість визначається за тарифами перевізника.",
+        description: `Доставка у відділення та поштомати Нової Пошти по всій Україні. Відправлення протягом ${DISPATCH_TIME_LABEL}. Вартість визначається за тарифами перевізника.`,
         fulfillmentType: "https://schema.org/FulfillmentTypeCollectionPoint",
         handlingTime: {
             "@type": "ServicePeriod",
             duration: {
                 "@type": "QuantitativeValue",
-                minValue: 1,
-                maxValue: 4,
+                minValue: DISPATCH_TIME.minDays,
+                maxValue: DISPATCH_TIME.maxDays,
                 unitCode: "DAY",
             },
         },

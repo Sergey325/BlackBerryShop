@@ -4,6 +4,7 @@ import type {Metadata} from "next";
 import {createMetadata} from "@/app/lib/seo";
 import {getCodPrepaymentDescription} from "@/app/lib/codPrepayment";
 import {getCodPrepaymentPercent} from "@/app/lib/codPrepaymentConfig";
+import {DISPATCH_TIME_LABEL} from "@/app/lib/dispatchTime";
 
 export const metadata: Metadata = createMetadata({
     title: "Доставка та оплата",
@@ -35,7 +36,7 @@ export default function DeliveryPage() {
                         <p className="font-medium">Доставка у відділення Нової Пошти</p>
                         <p className="text-sm text-gray-600 mt-1">
                             Оберіть зручне відділення під час оформлення замовлення — товар буде
-                            відправлено протягом 1-4 робочих днів.
+                            відправлено протягом {DISPATCH_TIME_LABEL}.
                         </p>
                     </div>
 

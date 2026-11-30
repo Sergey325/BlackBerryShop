@@ -1,6 +1,6 @@
 import Button from "@/app/components/reusable/Button";
 import axios from "axios";
-import {FormEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {type SubmitEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {AiOutlineLoading} from "react-icons/ai";
 import type {AppliedPromoCode} from "@/app/types";
 
@@ -149,7 +149,7 @@ const CartSummary = ({
         };
     }, [appliedPromoCode, items, itemsKey, onPromoCodeChange]);
 
-    const handlePromoCodeSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    const handlePromoCodeSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
         event.preventDefault();
         void validatePromoCode(promoCodeInput);
     };

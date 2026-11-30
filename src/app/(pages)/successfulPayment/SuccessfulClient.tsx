@@ -5,6 +5,7 @@ import {useEffect, useState} from "react";
 import Link from "next/link";
 import type {OrderStatus, PaymentMethod} from "@prisma/client";
 import * as Sentry from "@sentry/nextjs";
+import {DISPATCH_TIME_LABEL} from "@/app/lib/dispatchTime";
 import {AiOutlineLoading} from "react-icons/ai";
 import {FaInstagram, FaTelegram} from "react-icons/fa";
 import {
@@ -233,7 +234,7 @@ const SuccessfulClient = ({id, publicToken, status: initialStatus, order}: Props
                     label={isCashOnDelivery ? "Передоплата" : "Сплачено"}
                     value={formatAmount(order.totalAmount)}
                 />
-                <OrderDetail icon={<FiTruck/>} label="Відправлення" value="1–4 робочі дні"/>
+                <OrderDetail icon={<FiTruck/>} label="Відправлення" value={DISPATCH_TIME_LABEL}/>
             </div>
 
             {isCashOnDelivery && (
