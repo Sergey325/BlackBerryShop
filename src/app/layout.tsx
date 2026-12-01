@@ -10,8 +10,6 @@ import CartModal from "@/app/components/modals/CartModal";
 import Footer from "@/app/components/Footer";
 import SizesModal from "@/app/components/modals/SizesModal";
 import Script from "next/script";
-import { SpeedInsights } from "@vercel/speed-insights/next"
-import { Analytics } from "@vercel/analytics/next"
 import {
     DEFAULT_DESCRIPTION,
     DEFAULT_OG_IMAGE,
@@ -93,8 +91,6 @@ export default function RootLayout({
                         </div>
                     </main>
                 </Container>
-                <Analytics/>
-                <SpeedInsights sampleRate={0.25}/>
                 <Footer/>
                 <Script id="facebook-pixel" strategy="afterInteractive">
                 {`

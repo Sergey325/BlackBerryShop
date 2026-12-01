@@ -13,6 +13,10 @@ The admin panel is a separate project and is not part of this repository.
 - **Cloudinary** — image storage and uploads
 - **react-multi-carousel** — storefront carousels
 - **Sentry** — error monitoring
+- **Hosting:** Railway (single `next start` instance — keep 1 replica, since `revalidateTag` and the data cache
+  are per-process) behind Cloudflare CDN. Catalog pages are edge-cached via `Cloudflare-CDN-Cache-Control` +
+  `Cache-Tag` headers (`next.config.ts`) and purged by tag through `lib/cdnPurge.ts`.
+  `NEXT_PUBLIC_APP_ENV=production` enables Sentry, FB CAPI Purchase, Telegram notifications and cron monitors.
 - **Monobank Acquiring API** — payment processing with Checkbox fiscalization
 - **Nova Poshta API** — shipping, TTNs (waybills), warehouses
 
@@ -45,13 +49,14 @@ The admin panel is a separate project and is not part of this repository.
   City sync validates the complete `getCities` snapshot, updates changed rows, and deletes missing refs
   atomically; empty/incomplete responses and changes removing over 20% of existing refs are rejected.
 - `NovaPoshtaWarehouse` — compact local branch/parcel-locker directory; `(cityRef, number)` index.
-  `/api/cron/sync-warehouses` refreshes it in pages/batches weekly on Sunday at 03:00 UTC via Vercel;
+  `/api/cron/sync-warehouses` refreshes it in pages/batches weekly on Sunday at 03:00 UTC via a Railway Cron service;
   `/api/warehouses` reads only the DB.
   `NovaPoshtaWarehouseSync` tracks the sync lease and last completed import. See `docs/nova-poshta-warehouses.md`.
   Warehouse upserts change rows only when selected data differs; `updatedAt` tracks data changes.
   Missing refs are pruned only after a validated full import, using the collected ref set.
   Both syncs use `novaPoshtaSyncMonitoring` to report failures with stage/page context and flush Sentry.
-  Production Cron Monitors use schedules from `vercel.json`; stats requests do not produce cron check-ins.
+  Production Cron Monitors use `CRON_SCHEDULES` in that file (keep in sync with Railway Cron); stats requests
+  do not produce cron check-ins.
 - Orders store `warehouseRef`, warehouse display text and number. TTN creation uses the reference.
 
 ## TypeScript

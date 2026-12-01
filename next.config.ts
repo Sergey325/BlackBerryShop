@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
         const catalogCache = {
             source: "/catalog/:category/:productId?",
             headers: [
-                {key: "Vercel-CDN-Cache-Control", value: "public, s-maxage=172800"},
+                {key: "Cloudflare-CDN-Cache-Control", value: "public, s-maxage=172800"},
             ],
             missing: [
                 {type: "header" as const, key: "next-action"},
@@ -24,15 +24,15 @@ const nextConfig: NextConfig = {
             ...assetHeaders,
             {
                 source: catalogCache.source,
-                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages"}],
+                headers: [{key: "Cache-Tag", value: "storefront-catalog-pages"}],
             },
             {
                 source: "/catalog/:category",
-                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages,storefront-category-:category"}],
+                headers: [{key: "Cache-Tag", value: "storefront-catalog-pages,storefront-category-:category"}],
             },
             {
                 source: "/catalog/:category/:id(\\d+)-:slug([^/]+)",
-                headers: [{key: "Vercel-Cache-Tag", value: "storefront-catalog-pages,storefront-product-:id"}],
+                headers: [{key: "Cache-Tag", value: "storefront-catalog-pages,storefront-product-:id"}],
             },
             {
                 ...catalogCache,
@@ -80,12 +80,6 @@ export default withSentryConfig(nextConfig, {
     // tunnelRoute: "/monitoring",
 
     webpack: {
-        // Enables automatic instrumentation of Vercel Cron Monitors. (Does not yet work with App Router route handlers.)
-        // See the following for more information:
-        // https://docs.sentry.io/product/crons/
-        // https://vercel.com/docs/cron-jobs
-        automaticVercelMonitors: true,
-
         // Tree-shaking options for reducing bundle size
         treeshake: {
             // Automatically tree-shake Sentry logger statements to reduce bundle size

@@ -120,7 +120,6 @@ export async function GET(request: Request): Promise<Response> {
         const day = Math.floor(Date.now() / (FEED_CACHE_SECONDS * 1000));
         const getCachedFeed = unstable_cache(buildCompressedFeed, [
             "google-merchant-feed",
-            process.env.VERCEL_GIT_COMMIT_SHA ?? "",
             String(day),
         ], {revalidate: FEED_CACHE_SECONDS});
         const compressed = Buffer.from(await getCachedFeed(), "base64");
@@ -128,7 +127,7 @@ export async function GET(request: Request): Promise<Response> {
         const expiresAt = (day + 1) * FEED_CACHE_SECONDS * 1000;
         const remainingSeconds = Math.floor((expiresAt - Date.now()) / 1000);
         const headers = new Headers({
-            "Vercel-CDN-Cache-Control": remainingSeconds > 0 ? `public, s-maxage=${remainingSeconds}` : "no-store",
+            "Cloudflare-CDN-Cache-Control": remainingSeconds > 0 ? `public, s-maxage=${remainingSeconds}` : "no-store",
             "Content-Type": "application/xml; charset=utf-8",
             "Vary": "Accept-Encoding",
         });

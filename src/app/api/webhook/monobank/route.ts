@@ -365,7 +365,7 @@ export async function POST(request: Request) {
             }
         }
 
-        if (newStatus === "PAID" && transactionResult.firstPaidTransition && process.env.VERCEL_ENV === "production") {
+        if (newStatus === "PAID" && transactionResult.firstPaidTransition && process.env.NEXT_PUBLIC_APP_ENV === "production") {
             // Purchase is sent server-side through Meta Conversions API.
             try {
                 const purchaseContents: Array<{id: string; quantity: number}> = order.items.map((item) => {
@@ -445,7 +445,7 @@ export async function POST(request: Request) {
         }
 
         if (newStatus === "PAID" && transactionResult.firstPaidTransition) {
-            if (order.email !== process.env.EMAIL && order.email !== process.env.EMAIL2 && process.env.VERCEL_ENV === "production") {
+            if (order.email !== process.env.EMAIL && order.email !== process.env.EMAIL2 && process.env.NEXT_PUBLIC_APP_ENV === "production") {
                 try {
                     await notifyTelegramAdmins(
                         order,

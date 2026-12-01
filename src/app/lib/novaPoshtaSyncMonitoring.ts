@@ -1,13 +1,19 @@
 import * as Sentry from "@sentry/nextjs";
-import vercelConfig from "../../../vercel.json";
-
 type Directory = "cities" | "warehouses";
+
+// Keep in sync with the Railway Cron services that call /api/cron/sync-*.
+const CRON_SCHEDULES: Record<Directory, string> = {
+    cities: "0 2 * * 0",
+    warehouses: "0 3 * * 0",
+};
+
 type SyncProgress = {
     stage: string;
     page?: number;
     attempt?: number;
     batchSize?: number;
 };
+
 export type SyncProgressReporter = (progress: SyncProgress) => void;
 
 async function flushSyncEvents() {
@@ -47,11 +53,10 @@ export async function monitorDirectorySync<T>(directory: Directory, operation: (
         };
 
         try {
-            const cron = vercelConfig.crons.find(entry => entry.path === `/api/cron/sync-${directory}`);
-            // Vercel schedules crons only in production; preview/manual local runs must not create missed-run incidents.
-            if (process.env.VERCEL_ENV !== "production" || !cron) return await run();
+            // Crons run only in production; manual local runs must not create missed-run incidents.
+            if (process.env.NEXT_PUBLIC_APP_ENV !== "production") return await run();
             return await Sentry.withMonitor(`nova-poshta-${directory}`, run, {
-                schedule: {type: "crontab", value: cron.schedule},
+                schedule: {type: "crontab", value: CRON_SCHEDULES[directory]},
                 timezone: "UTC",
                 checkinMargin: 60,
                 maxRuntime: directory === "cities" ? 2 : 5,

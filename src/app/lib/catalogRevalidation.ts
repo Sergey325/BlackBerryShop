@@ -1,5 +1,5 @@
-import {invalidateByTag} from "@vercel/functions";
 import {revalidateTag} from "next/cache";
+import {purgeCdnTags} from "@/app/lib/cdnPurge";
 import prisma from "@/app/lib/prisma";
 
 export const LOW_STOCK_LIMIT = 10;
@@ -14,7 +14,7 @@ async function refreshProductPages(products: CatalogProduct[], extraTags: string
         if (product.category) tags.add(`storefront-category-${product.category.slug}`);
     }
     revalidateTag("products", {expire: 0});
-    await invalidateByTag([...tags]);
+    await purgeCdnTags([...tags]);
     return true;
 }
 

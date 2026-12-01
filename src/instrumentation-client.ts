@@ -9,9 +9,7 @@ Sentry.init({
   // disable all browser reporting when it is missing from the deployment.
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
-  enabled: ["production", "preview"].includes(
-      process.env.VERCEL_ENV ?? ""
-  ),
+  enabled: process.env.NEXT_PUBLIC_APP_ENV === "production",
 
   beforeSend(event, hint) {
     const error = hint.originalException;

@@ -132,9 +132,9 @@ export async function POST(request: Request): Promise<NextResponse> {
             return NextResponse.json({error: "Для цієї суми замовлення доступна лише повна оплата карткою"}, {status: 400});
         }
         const forwardedFor: string | null = request.headers.get("x-forwarded-for");
-        const clientIp: string | null = forwardedFor
-            ? forwardedFor.split(",")[0].trim()
-            : request.headers.get("x-real-ip") ?? null;
+        // Cloudflare sets the real visitor IP; x-forwarded-for is the fallback without the CDN.
+        const clientIp: string | null = request.headers.get("cf-connecting-ip")
+            ?? (forwardedFor ? forwardedFor.split(",")[0].trim() : request.headers.get("x-real-ip"));
         const userAgent: string | null = request.headers.get("user-agent") ?? null;
         const resolvedTrafficSource = resolveCheckoutTrafficSource(
             trafficSource ?? null,
