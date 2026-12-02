@@ -702,6 +702,8 @@ export async function createCheckboxPaymentReceipt(
         endpoint = "/receipts/sell";
         payload = {
             ...commonPayload,
+            // Prepayment receipts print the relation ID automatically; sell receipts need it explicitly.
+            header: `Замовлення №${order.id}`,
             payments: [buildCashlessPayment(goodsTotalKopecks, paymentSource)],
         };
     }
