@@ -648,8 +648,10 @@ export async function createCheckboxPaymentReceipt(
 ): Promise<CheckboxFiscalizationResult> {
     const token: string = await signInCashier();
     const receiptId: string = createStableUuid(order.publicToken, "payment");
+    // Older orders use `blackberry-order-<publicToken>`. Never recompute it:
+    // read it from the DB or from the receipt's `pre_payment_relation_id`.
     const relationId: string | null = order.paymentMethod === PaymentMethod.CASH_ON_DELIVERY
-        ? `blackberry-order-${order.publicToken}`
+        ? `order-${order.id}-${order.publicToken}`
         : null;
     const existingReceipt: CheckboxReceiptResponse | null = await getExistingReceipt(token, receiptId);
 
@@ -700,6 +702,8 @@ export async function createCheckboxPaymentReceipt(
         endpoint = "/receipts/sell";
         payload = {
             ...commonPayload,
+            // Prepayment receipts print the relation ID automatically; sell receipts need it explicitly.
+            header: `Замовлення №${order.id}`,
             payments: [buildCashlessPayment(goodsTotalKopecks, paymentSource)],
         };
     }

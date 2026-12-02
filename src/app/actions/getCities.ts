@@ -20,7 +20,8 @@ export async function getCities(query: unknown) {
         SELECT ref, name, area, similarity(search_name, term) AS score
         FROM normalized_cities CROSS JOIN search
         WHERE search_name ILIKE term || '%' OR similarity(search_name, term) > 0.3
-        ORDER BY CASE WHEN search_name ILIKE term || '%' THEN 1 ELSE 2 END, score DESC
-        LIMIT 10
+        ORDER BY CASE WHEN search_name ILIKE term || '%' THEN 1 ELSE 2 END,
+                 score DESC, name, area, ref
+        LIMIT 50
     `;
 }
