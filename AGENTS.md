@@ -15,7 +15,8 @@ The admin panel is a separate project and is not part of this repository.
 - **Sentry** — error monitoring
 - **Hosting:** Railway (single `next start` instance — keep 1 replica, since `revalidateTag` and the data cache
   are per-process) behind Cloudflare CDN. Catalog pages are edge-cached via `Cloudflare-CDN-Cache-Control` +
-  `Cache-Tag` headers (`next.config.ts`) and purged by tag through `lib/cdnPurge.ts`.
+  `Cache-Tag` headers (`next.config.ts`) and purged by tag through `lib/cdnPurge.ts`. Railway keeps only the
+  current build's `/_next/static` files, so `instrumentation.ts` purges cached catalog HTML ~60s after each start.
   `NEXT_PUBLIC_APP_ENV=production` enables Sentry, FB CAPI Purchase, Telegram notifications and cron monitors.
 - **Monobank Acquiring API** — payment processing with Checkbox fiscalization
 - **Nova Poshta API** — shipping, TTNs (waybills), warehouses
