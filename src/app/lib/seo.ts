@@ -45,6 +45,8 @@ export function createMetadata({
     const canonicalUrl: string = absoluteUrl(path);
     const normalizedDescription: string = truncateDescription(description);
     const socialTitle: string = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+    // Social crawlers (Facebook, Telegram, Viber…) refetch og:image often; never hand them the multi-MB original.
+    const socialImage = image.replace("/upload/", "/upload/c_limit,w_1200/f_jpg/q_auto:good/");
 
     return {
         title: absoluteTitle ? {absolute: title} : title,
@@ -61,7 +63,7 @@ export function createMetadata({
             url: canonicalUrl,
             images: [
                 {
-                    url: image,
+                    url: socialImage,
                     alt: imageAlt,
                 },
             ],
@@ -70,7 +72,7 @@ export function createMetadata({
             card: "summary_large_image",
             title: socialTitle,
             description: normalizedDescription,
-            images: [image],
+            images: [socialImage],
         },
         robots: noIndex
             ? {
