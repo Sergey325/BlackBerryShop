@@ -128,18 +128,13 @@ const ProductClient = ({ product, category, liningPrice, prepaymentPercent }: Pr
                             <p>Унісекс</p>
                         </div>
                         {/*<StarRating rating={rating} onChange={setRating} />*/}
-                        {
-                            isAvailable
-                                ?
-                                <p className="text-sm md:text-base text-green-700 font-medium">
-                                    {lowStockQuantity !== null
-                                        ? `В наявності — залишилося ${lowStockQuantity} шт.`
-                                        : "В наявності"}
-                                </p>
-                                :
-                                <p className="text-sm md:text-base text-red-700 font-medium">Не в наявності</p>
-
-                        }
+                        {!isAvailable ? (
+                            <p className="text-sm md:text-base text-red-700 font-medium">Не в наявності</p>
+                        ) : lowStockQuantity !== null && (
+                            <p className="text-sm md:text-base text-green-700 font-medium">
+                                В наявності — залишилося {lowStockQuantity} шт.
+                            </p>
+                        )}
                     </div>
                     <div className="bg-white flex-1 border border-y-2 border-gray-200 flex flex-col p-4 gap-1 w-full">
                         <ChooseVariant
