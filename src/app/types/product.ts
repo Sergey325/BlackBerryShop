@@ -65,6 +65,8 @@ export interface IProductCardData {
     material: Pick<IProductMaterial, "name"> | null;
     category: Pick<IRelatedProductCategory, "slug" | "season" | "isDecoration"> | null;
     colors: IProductCardColor[];
+    // Color the product page opens without ?colorId; cards link it to the clean URL.
+    defaultColorId?: number;
 }
 
 export type IHomeProduct = IProductCardData;

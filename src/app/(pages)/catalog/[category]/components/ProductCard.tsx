@@ -152,8 +152,11 @@ const ProductCard = ({
     };
 
     const productPath: string = useMemo(()=> {
-        return `${getProductPath(product.category?.slug ?? "", product.id, product.slug)}?colorId=${sortedProduct.colors[activeIdx].id}`
-    }, [activeIdx, product.category?.slug, product.id, product.slug, sortedProduct.colors])
+        const path = getProductPath(product.category?.slug ?? "", product.id, product.slug);
+        const activeColorId = sortedProduct.colors[activeIdx].id;
+
+        return activeColorId === product.defaultColorId ? path : `${path}?colorId=${activeColorId}`;
+    }, [activeIdx, product.category?.slug, product.defaultColorId, product.id, product.slug, sortedProduct.colors])
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -3,6 +3,7 @@
 import prisma from "@/app/lib/prisma";
 import {availableRelatedProductWhere, relatedProductSelect} from "@/app/lib/relatedProductSelect";
 import {unstable_cache} from "next/cache";
+import {getDefaultColorIds} from "@/app/lib/defaultProductColor";
 import type {IProductWithRelated, IRelatedProduct} from "@/app/types";
 
 async function queryProductById(id: number): Promise<IProductWithRelated | null> {
@@ -17,6 +18,8 @@ async function queryProductById(id: number): Promise<IProductWithRelated | null>
             description: true,
             hasLining: true,
             colors: {
+                // colors[0] is the default selection; keep in sync with getDefaultColorIds.
+                orderBy: [{position: "asc"}, {id: "asc"}],
                 select: {
                     id: true,
                     color: true,
@@ -83,12 +86,15 @@ async function queryProductById(id: number): Promise<IProductWithRelated | null>
     }
 
     const {relatedTo, ...rest} = product;
+    // Related cards show only available colors, so the default color is loaded separately.
+    const defaultColorIds = await getDefaultColorIds(relatedTo.map(relation => relation.toProduct.id));
     const relatedProducts: IRelatedProduct[] = relatedTo.map((relation): IRelatedProduct => {
         const {_count, ...relatedProduct} = relation.toProduct;
 
         return {
             ...relatedProduct,
             hasRelatedProducts: _count.relatedTo > 0,
+            defaultColorId: defaultColorIds.get(relatedProduct.id),
         };
     });
 
@@ -103,7 +109,7 @@ async function queryProductById(id: number): Promise<IProductWithRelated | null>
 
 const getCachedProductById = unstable_cache(
     queryProductById,
-    ["storefront-product-by-id-v5"],
+    ["storefront-product-by-id-v6"],
     {
         revalidate: 86400,
         tags: ["products"],

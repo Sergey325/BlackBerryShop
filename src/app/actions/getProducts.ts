@@ -4,6 +4,7 @@ import prisma from "@/app/lib/prisma";
 import {Prisma} from "@prisma/client";
 import {unstable_cache} from "next/cache";
 import {isProductColorAvailable} from "@/app/utils/productColorAvailability";
+import {getDefaultColorIds} from "@/app/lib/defaultProductColor";
 import type {
     IHomeProduct,
     IProductCardData,
@@ -241,6 +242,8 @@ async function queryProducts(
             return {
                 ...productData,
                 hasRelatedProducts: _count.relatedTo > 0,
+                // Unfiltered colors are ordered by position, so colors[0] is the product page default.
+                defaultColorId: bestSellersOnly ? undefined : productData.colors[0]?.id,
             };
         });
 
@@ -293,7 +296,7 @@ async function queryProducts(
 
 const getCachedProducts = unstable_cache(
     queryProducts,
-    ["storefront-products-v4"],
+    ["storefront-products-v5"],
     {
         revalidate: PRODUCTS_CACHE_SECONDS,
         tags: ["products"],
@@ -368,6 +371,8 @@ async function queryHomeBestSellerProducts(): Promise<IHomeProduct[]> {
         select: homeBestSellerProductSelect,
     });
 
+    // Best-seller cards show only best-seller colors, so the default color is loaded separately.
+    const defaultColorIds = await getDefaultColorIds(rows.map(row => row.id));
     const defaultOrderByProductId: Map<number, number> = new Map(
         rows.map((row: HomeBestSellerProductRow, index: number): [number, number] => [
             row.id,
@@ -399,6 +404,7 @@ async function queryHomeBestSellerProducts(): Promise<IHomeProduct[]> {
             ...color,
             filterColors: [],
         })),
+        defaultColorId: defaultColorIds.get(row.id),
     }));
 
     return products.sort((a: IHomeProduct, b: IHomeProduct): number => {
@@ -427,7 +433,7 @@ async function queryHomeBestSellerProducts(): Promise<IHomeProduct[]> {
 
 const getCachedHomeBestSellerProducts = unstable_cache(
     queryHomeBestSellerProducts,
-    ["storefront-home-best-sellers-v2"],
+    ["storefront-home-best-sellers-v3"],
     {
         revalidate: PRODUCTS_CACHE_SECONDS,
         tags: ["products"],
