@@ -9,6 +9,14 @@ Sentry.init({
 
   enabled: process.env.NEXT_PUBLIC_APP_ENV === "production",
 
+  // Telegram puts the bot token in the request URL; keep it out of HTTP breadcrumbs.
+  beforeBreadcrumb(breadcrumb) {
+    if (typeof breadcrumb.data?.url === "string") {
+      breadcrumb.data.url = breadcrumb.data.url.replace(/\/bot[^/]+\//, "/bot[redacted]/");
+    }
+    return breadcrumb;
+  },
+
   dataCollection: {
     // To disable sending user data and HTTP bodies, uncomment the lines below. For more info visit:
     // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#dataCollection

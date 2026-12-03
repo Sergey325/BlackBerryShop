@@ -3,7 +3,32 @@ import "server-only";
 const API_URL = "https://api.novaposhta.ua/v2.0/json/";
 const API_KEY = process.env.NOVA_POSHTA_API_KEY!;
 const MAX_DESCRIPTION_LENGTH = 100;
-//
+const RETRY_DELAYS_MS = [2000, 5000];
+
+async function postToNovaPoshta(body: unknown) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+            return await res.json();
+        } catch (error: unknown) {
+            const cause = error instanceof Error ? error.cause : undefined;
+            const isConnectTimeout = !!cause && typeof cause === "object" && "code" in cause
+                && cause.code === "UND_ERR_CONNECT_TIMEOUT";
+
+            // Retry only when the connection was never established: the request did not reach
+            // Nova Poshta, so a retry cannot create a duplicate TTN.
+            if (!isConnectTimeout || attempt >= RETRY_DELAYS_MS.length) {
+                throw error;
+            }
+
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+        }
+    }
+}
+
 async function getOrCreateRecipient({
     firstName,
     lastName,
@@ -15,24 +40,19 @@ async function getOrCreateRecipient({
     phone: string;
     cityRef: string;
 }) {
-    const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-            apiKey: API_KEY,
-            modelName: "Counterparty",
-            calledMethod: "save",
-            methodProperties: {
-                FirstName: firstName,
-                LastName: lastName,
-                Phone: phone,
-                CityRef: cityRef,
-                CounterpartyType: "PrivatePerson",
-                CounterpartyProperty: "Recipient",
-            },
-        }),
+    const data = await postToNovaPoshta({
+        apiKey: API_KEY,
+        modelName: "Counterparty",
+        calledMethod: "save",
+        methodProperties: {
+            FirstName: firstName,
+            LastName: lastName,
+            Phone: phone,
+            CityRef: cityRef,
+            CounterpartyType: "PrivatePerson",
+            CounterpartyProperty: "Recipient",
+        },
     });
-
-    const data = await res.json();
 
     if (!data.success) {
         console.error("Counterparty creation error:", data.errors);
@@ -143,12 +163,7 @@ export async function createTTN({
     };
     // console.log("[createTTN] InternetDocument payload methodProperties:", JSON.stringify(payload.methodProperties, null, 2));
 
-    const res = await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify(payload),
-    });
-
-    const data = await res.json();
+    const data = await postToNovaPoshta(payload);
     // console.log("[createTTN] InternetDocument response:", JSON.stringify(data, null, 2));
 
     if (!data.success) {

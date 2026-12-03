@@ -360,7 +360,9 @@ export async function POST(request: Request) {
 
                     scope.setTag("error_type", "ttn_creation_failed");
 
-                    Sentry.captureException(ttnError);
+                    Sentry.captureException(
+                        new Error(`TTN creation failed for order ${order.id}`, { cause: ttnError }),
+                    );
                 });
             }
         }
