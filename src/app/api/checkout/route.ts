@@ -229,6 +229,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                 data: {
                     status: "PENDING",
                     totalAmount: amountDue,
+                    prepaymentAmount: isCod ? amountDue : null,
                     firstName: contact.firstName,
                     lastName: contact.lastName,
                     phone: contact.phone,

@@ -3,6 +3,7 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import "@/app/lib/patchDomForTranslate";
 
 Sentry.init({
   // A DSN is public by design. Keep the env override, but do not silently

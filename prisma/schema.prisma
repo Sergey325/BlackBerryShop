@@ -192,27 +192,29 @@ model NovaPoshtaWarehouseSync {
 }
 
 model Order {
-  id              Int           @id @default(autoincrement())
-  publicToken     String        @unique @default(uuid())
-  invoiceId       String?       @unique
-  status          OrderStatus   @default(PENDING)
+  id               Int           @id @default(autoincrement())
+  publicToken      String        @unique @default(uuid())
+  invoiceId        String?       @unique
+  status           OrderStatus   @default(PENDING)
   /// Initial payment amount in UAH: COD prepayment or full card payment, fixed at creation.
-  totalAmount     Float
-  firstName       String?
-  lastName        String?
-  phone           String?
-  email           String?
-  comment         String?
-  area            String?
-  city            String?
-  cityRef         String?
-  warehouse       String?
-  warehouseNumber Int?
-  warehouseRef    String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  paymentMethod   PaymentMethod
-  paymentSource   PaymentSource
+  totalAmount      Float
+  /// COD prepayment in UAH (duplicates totalAmount for COD orders); null for full card payment.
+  prepaymentAmount Float?
+  firstName        String?
+  lastName         String?
+  phone            String?
+  email            String?
+  comment          String?
+  area             String?
+  city             String?
+  cityRef          String?
+  warehouse        String?
+  warehouseNumber  Int?
+  warehouseRef     String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  paymentMethod    PaymentMethod
+  paymentSource    PaymentSource
 
   ttnNumber          String?
   ttnRef             String?

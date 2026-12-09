@@ -37,6 +37,8 @@ The admin panel is a separate project and is not part of this repository.
 ### Orders
 - `Order` / `OrderItem`, cascade delete
 - Payment/tracking fields on `Order`:
+    - `totalAmount` — initial payment (COD prepayment or full card payment); the order total is the sum of `items`
+    - `prepaymentAmount` — COD prepayment (duplicates `totalAmount` for COD orders, `null` for card payment)
     - `paidAt` — guards the first paid transition and associated inventory/promo-code accounting
     - `publicToken` — UUID for public order status lookup
     - `fbp`, `fbc` (nullable) — Facebook cookies, captured **at order creation time**, not in the webhook
