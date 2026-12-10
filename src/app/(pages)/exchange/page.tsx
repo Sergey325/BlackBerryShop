@@ -38,7 +38,11 @@ export default function ExchangePage() {
                     </li>
                     <li className="relative pl-4">
                         <span className="absolute left-0 top-[45%] -translate-y-1/2 text-3xl leading-none">•</span>
-                        Витрати на доставку при обміні або поверненні (якщо причина не пов&apos;язана з дефектом товару) оплачує покупець
+                        Витрати на доставку при обміні або поверненні оплачує покупець
+                    </li>
+                    <li className="relative pl-4">
+                        <span className="absolute left-0 top-[45%] -translate-y-1/2 text-3xl leading-none">•</span>
+                        В разі відмови від товару передоплата за замовлення не повертається
                     </li>
                 </ul>
             </div>
