@@ -149,7 +149,7 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
                     <div className="sm:hidden absolute inset-x-0 top-[10%] w-2/3 flex flex-col justify-between h-[75%] p-4">
                         <div className="flex flex-col items-start gap-2 mb-1.5">
                             <div className="text-xl font-bold text-white" aria-hidden="true">{selectedCategory?.name}</div>
-                            <span className="text-xs font-medium bg-white/20 backdrop-blur-sm text-white px-2.5 py-0.5 rounded-full text-nowrap">
+                            <span className="text-xs font-medium bg-white/20 text-white px-2.5 py-0.5 rounded-full text-nowrap">
                             {selectedCategory?._count.products.toString()} {pluralizeUk(selectedCategory?._count.products, ["модель", "моделі", "моделей"])}
                         </span>
                         </div>

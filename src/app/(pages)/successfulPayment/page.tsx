@@ -37,7 +37,7 @@ export default async function SuccessfulPayment({searchParams}: Props) {
                 <div className="hidden tablet:block absolute left-[12%] top-[12%] -z-10 size-48 rounded-full bg-gray-200/60 blur-3xl"/>
                 <div className="hidden tablet:block absolute bottom-[8%] right-[10%] -z-10 size-56 rounded-full bg-primary/10 blur-3xl"/>
 
-                <section className="mx-auto flex w-full max-w-3xl flex-col items-center rounded-4xl border border-white/80 bg-white/90 px-5 py-10 shadow-md tablet:shadow-[0_24px_70px_-32px_rgba(48,24,56,0.35)] backdrop-blur-sm sm:px-10 sm:py-12">
+                <section className="mx-auto flex w-full max-w-3xl flex-col items-center rounded-4xl border border-white/80 bg-white/90 px-5 py-10 shadow-md tablet:shadow-[0_24px_70px_-32px_rgba(48,24,56,0.35)] sm:px-10 sm:py-12">
                     <div className="flex size-20 items-center justify-center rounded-full bg-gray-100 ring-8 ring-gray-100/60">
                         <FiSearch className="size-9 text-gray-500" aria-hidden="true"/>
                     </div>

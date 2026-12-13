@@ -258,7 +258,7 @@ const ProductCard = ({
                         </span>
                     )}
                     {!isAvailable && (
-                        <div className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-slate-900/80 px-1.5 py-1 text-center text-[10px] font-semibold leading-tight text-white backdrop-blur-sm">
+                        <div className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-slate-900/80 px-1.5 py-1 text-center text-[10px] font-semibold leading-tight text-white">
                             Немає в наявності
                         </div>
                     )}
@@ -406,7 +406,7 @@ const ProductCard = ({
                         </span>
                     )}
                     {colors && sortedProduct.colors[activeIdx].isBestSeller && (
-                        <span className="absolute left-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-full border border-orange-200 bg-white/90 px-2 py-1 text-[10px] font-medium leading-none text-orange-700 shadow-sm backdrop-blur-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs">
+                        <span className="absolute left-1.5 top-1.5 z-10 inline-flex items-center gap-1 rounded-full border border-orange-200 bg-white/90 px-2 py-1 text-[10px] font-medium leading-none text-orange-700 shadow-sm sm:left-2 sm:top-2 sm:px-2.5 sm:text-xs">
                             <FaFire
                                 aria-hidden="true"
                                 className="size-3 text-orange-500 motion-safe:animate-pulse sm:size-3.5"
@@ -416,7 +416,7 @@ const ProductCard = ({
                     )}
                     {!isAvailable && (
                         <div className="absolute inset-0 flex items-end justify-center bg-white/10 p-1 sm:p-2 sm:items-center">
-                            <span className="rounded-lg sm:rounded-full bg-slate-900/80 px-2 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm backdrop-blur-sm sm:text-xs">
+                            <span className="rounded-lg sm:rounded-full bg-slate-900/80 px-2 sm:px-3 py-1.5 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm sm:text-xs">
                                 Немає в наявності
                             </span>
                         </div>

@@ -58,15 +58,15 @@ const SuccessfulClient = ({id, publicToken, status: initialStatus, order}: Props
             return;
         }
 
-        Sentry.withScope((scope) => {
-            scope.setTag("event", "payment_success_page");
-            scope.setContext("order", {
-                orderId: id,
-                totalAmount: order.totalAmount,
-                paymentMethod: order.paymentMethod,
-            });
-            Sentry.captureMessage("User viewed successful payment page", "info");
-        });
+        // Sentry.withScope((scope) => {
+        //     scope.setTag("event", "payment_success_page");
+        //     scope.setContext("order", {
+        //         orderId: id,
+        //         totalAmount: order.totalAmount,
+        //         paymentMethod: order.paymentMethod,
+        //     });
+        //     Sentry.captureMessage("User viewed successful payment page", "info");
+        // });
 
         clearCart();
     }, [status, clearCart, id, order.paymentMethod, order.totalAmount]);
@@ -288,7 +288,7 @@ function StatusCard({children, tone}: StatusCardProps): ReactElement {
             <div className={`hidden tablet:block absolute left-[12%] top-[12%] -z-10 size-48 rounded-full blur-3xl ${glowColor}`}/>
             <div className="hidden tablet:block absolute bottom-[8%] right-[10%] -z-10 size-56 rounded-full bg-primary/15 blur-3xl"/>
 
-            <section className="mx-auto flex w-full max-w-3xl flex-col items-center rounded-4xl border border-white/80 bg-white/90 px-5 py-10 shadow-md tablet:shadow-[0_24px_70px_-32px_rgba(48,24,56,0.35)] backdrop-blur-sm sm:px-10 sm:py-12">
+            <section className="mx-auto flex w-full max-w-3xl flex-col items-center rounded-4xl border border-white/80 bg-white/90 px-5 py-10 shadow-md tablet:shadow-[0_24px_70px_-32px_rgba(48,24,56,0.35)] sm:px-10 sm:py-12">
                 {children}
             </section>
         </main>
