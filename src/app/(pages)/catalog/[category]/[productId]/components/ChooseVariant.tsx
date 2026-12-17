@@ -74,14 +74,18 @@ const ChooseVariant = ({ product, selectedProductColor, hasLining, isAvailable, 
     );
 
     useEffect(() => {
-        if (colorIdFromUrl === String(selectedProductColor.id) && !params.has("color")) return;
+        // product.colors[0] is the canonical default (see getProductById); product
+        // cards link to it without a colorId for a clean URL, so a missing colorId
+        // that already resolves to the default color needs no correction here.
+        const isCleanDefaultUrl = colorIdFromUrl === null && selectedProductColor.id === product.colors[0]?.id;
+        if ((isCleanDefaultUrl || colorIdFromUrl === String(selectedProductColor.id)) && !params.has("color")) return;
 
         const qs = new URLSearchParams(window.location.search);
         qs.set("colorId", String(selectedProductColor.id));
         qs.delete("color");
         // Selection is computed on the client from product.colors; no RSC navigation is needed.
         window.history.replaceState(null, "", `?${qs.toString()}${window.location.hash}`);
-    }, [colorIdFromUrl, params, searchParamsString, selectedProductColor.id]);
+    }, [colorIdFromUrl, params, searchParamsString, selectedProductColor.id, product.colors]);
 
     const handleColorChange = (colorItem: IProductDetailColor) => {
         setCount(1);

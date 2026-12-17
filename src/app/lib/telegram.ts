@@ -71,12 +71,10 @@ const formatOrderItem = (item: TelegramOrderItem, index: number): string => {
         item.colorCode ? `<code>${escapeHtml(item.colorCode)}</code>` : null,
         item.size ? `Розмір: ${escapeHtml(item.size)}` : null,
     ].filter((detail): detail is string => detail !== null);
-    const lineTotal: number = item.price * item.quantity;
-
     return [
         `<b>${index + 1}. ${escapeHtml(item.name)}</b>`,
         details.length > 0 ? details.join(" · ") : null,
-        `${item.quantity} × ${formatPrice(item.price)} грн = <b>${formatPrice(lineTotal)} грн</b>`,
+        `<b>${formatPrice(item.price)} грн</b>`,
     ].filter((line): line is string => line !== null).join("\n");
 };
 
@@ -184,7 +182,13 @@ export function createOrderMessage(order: TelegramOrder, receiptUrl?: string): s
             "💳 Оплата карткою",
             `✅ Сплачено: <b>${formatPrice(order.totalAmount)} грн</b>`,
         ];
-    const items: string = order.items.map(formatOrderItem).join("\n\n");
+    const expandedItems: TelegramOrderItem[] = order.items.flatMap(
+        (item: TelegramOrderItem): TelegramOrderItem[] => Array.from(
+            {length: item.quantity},
+            (): TelegramOrderItem => ({...item, quantity: 1}),
+        ),
+    );
+    const items: string = expandedItems.map(formatOrderItem).join("\n\n");
 
     return [
         `🛍 <b>${order.isWholesale ? "ОПТОВЕ" : "НОВЕ"} ЗАМОВЛЕННЯ #${escapeHtml(order.id)}</b>`,
@@ -196,7 +200,7 @@ export function createOrderMessage(order: TelegramOrder, receiptUrl?: string): s
         "<b>ДОСТАВКА</b>",
         ...deliveryLines,
         "",
-        `<b>ТОВАРИ · ${order.items.length}</b>`,
+        `<b>ТОВАРИ · ${expandedItems.length}</b>`,
         items,
         "",
         "━━━━━━━━━━━━━━",
