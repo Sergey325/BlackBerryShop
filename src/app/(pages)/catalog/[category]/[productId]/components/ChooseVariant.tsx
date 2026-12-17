@@ -139,7 +139,6 @@ const ChooseVariant = ({ product, selectedProductColor, hasLining, isAvailable, 
                     c => c.id === selectedProductColor.id
                 )
             ),
-            productName: includeLining ? `${product.name} з підкладкою` : product.name,
             price: basePrice,
             liningPrice: includeLining ? liningPrice : 0,
             quantity: count,

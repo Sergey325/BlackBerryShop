@@ -20,6 +20,7 @@ type CheckboxOrderItem = {
     colorName: string | null;
     color: string | null;
     size: string | null;
+    isLined: boolean;
 };
 
 type CheckboxGoodItem = {
@@ -522,7 +523,7 @@ function buildDelivery(order: Pick<CheckboxOrder, "email" | "phone">): CheckboxD
 
 function buildGoods(order: CheckboxOrder): CheckboxGoodItem[] {
     return order.items.map((item: CheckboxOrderItem) => {
-        const variantParts: string[] = [item.colorName ?? item.color, item.size]
+        const variantParts: string[] = [item.colorName ?? item.color, item.size, item.isLined ? "з підкладкою" : null]
             .filter((value: string | null): value is string => Boolean(value));
 
         return {

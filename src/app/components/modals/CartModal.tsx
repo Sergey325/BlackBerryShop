@@ -65,7 +65,7 @@ const CartModal = ({liningPrice}: {liningPrice: number}) => {
                                                 router.push(`${getProductPath(item.categorySlug, item.productId, item.slug)}?size=${item.size ?? ""}&colorId=${item.productColorId}${item.lining ? "&lining=true" : ""}`)
                                             }}
                                         >
-                                            {item.productName}
+                                            {item.productName}{item.lining && " з підкладкою"}
                                         </p>
                                         <div className="flex items-center gap-2 mt-1">
                                             {item.size && <span className="text-sm md:text-base text-gray-800">{item.size}</span>}

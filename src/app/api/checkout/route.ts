@@ -264,6 +264,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                             colorCode: item.colorCode,
                             size: item.size,
                             imageUrl: item.imageUrl,
+                            isLined: item.lining === true,
                         })),
                     },
                 },
@@ -287,12 +288,12 @@ export async function POST(request: Request): Promise<NextResponse> {
                 code: `prepayment-${order.id}`,
             },
         ] : pricedItems.map((item: CheckoutItem) => ({
-            name: item.name,
+            name: item.lining === true ? `${item.name} з підкладкою` : item.name,
             qty: item.quantity,
             sum: Math.round(item.price * 100),
             icon: item.imageUrl,
             unit: "шт",
-            code: `${item.productId}${item.color.replace("#", "")}${item.size ?? ""}`,
+            code: `${item.productId}${item.color.replace("#", "")}${item.size ?? ""}${item.lining === true ? "L" : ""}`,
         }));
 
         const monobankRes: Response = await fetch("https://api.monobank.ua/api/merchant/invoice/create", {

@@ -10,6 +10,7 @@ interface TelegramOrderItem {
     colorName: string | null;
     colorCode: string | null;
     size: string | null;
+    isLined: boolean;
 }
 
 interface TelegramOrder {
@@ -70,6 +71,7 @@ const formatOrderItem = (item: TelegramOrderItem, index: number): string => {
         item.colorName ? `Колір: ${escapeHtml(item.colorName)}` : null,
         item.colorCode ? `<code>${escapeHtml(item.colorCode)}</code>` : null,
         item.size ? `Розмір: ${escapeHtml(item.size)}` : null,
+        item.isLined ? "З підкладкою" : null,
     ].filter((detail): detail is string => detail !== null);
     return [
         `<b>${index + 1}. ${escapeHtml(item.name)}</b>`,

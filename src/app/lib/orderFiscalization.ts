@@ -39,6 +39,7 @@ const checkboxOrderSelect = {
             colorName: true,
             color: true,
             size: true,
+            isLined: true,
         },
     },
 } satisfies Prisma.OrderSelect;

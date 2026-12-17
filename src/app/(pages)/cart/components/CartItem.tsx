@@ -187,7 +187,7 @@ const CartItem = ({item, related, defaultExpanded = false, isLoading, sizeError 
                             onClick={() => router.push(productUrl)}
                             className="font-medium text-base lg:text-base hover:text-primary transition-colors duration-300"
                         >
-                            {item.productName}
+                            {item.productName}{item.lining && " з підкладкою"}
                         </span>
                         <div className="flex items-center gap-2 text-base flex-wrap sm:gap-8 lg:flex-nowrap">
                             {item.sizes.length > 1 ? (

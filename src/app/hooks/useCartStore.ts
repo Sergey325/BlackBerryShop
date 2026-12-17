@@ -28,6 +28,8 @@ function migrateCartItem(item: LegacyCartItem): CartItem {
         Array.isArray(item.relatedProducts) && item.relatedProducts.length > 0;
     const migratedItem = {
         ...item,
+        // Lining used to be stored as a name suffix; it is now shown from the `lining` flag.
+        productName: item.productName.replace(/ з підкладкою$/, ""),
         sizes: Array.isArray(item.sizes) ? item.sizes : [],
         lining: item.lining === true,
         hasRelatedProducts: item.hasRelatedProducts === true || hasLegacyRelatedProducts,
@@ -185,7 +187,7 @@ export const useCartStore = create<CartStore>()(
         }),
         {
             name: "cart-storage",
-            version: 4,
+            version: 5,
 
             partialize: (state): PersistedCartState => ({
                 items: state.items,
