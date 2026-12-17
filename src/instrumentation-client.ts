@@ -25,6 +25,18 @@ Sentry.init({
       return null;
     }
 
+    // iOS Chrome's injected translator recurses on translated pages. Its frames are reported
+    // under the page URL (e.g. app:///catalog/...:236), while our bundles live in /_next/.
+    const frames = event.exception?.values?.flatMap(value => value.stacktrace?.frames ?? []) ?? [];
+    const isForeignStackOverflow =
+        error instanceof RangeError &&
+        frames.length > 0 &&
+        !frames.some(frame => frame.filename?.includes("/_next/"));
+
+    if (isForeignStackOverflow) {
+      return null;
+    }
+
     return event;
   },
 
