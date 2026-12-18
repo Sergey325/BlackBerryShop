@@ -367,7 +367,7 @@ export async function POST(request: Request) {
             }
         }
 
-        if (newStatus === "PAID" && transactionResult.firstPaidTransition && order.trafficSource === "FACEBOOK" && process.env.NEXT_PUBLIC_APP_ENV === "production") {
+        if (newStatus === "PAID" && transactionResult.firstPaidTransition && process.env.NEXT_PUBLIC_APP_ENV === "production") {
             // Purchase is sent server-side through Meta Conversions API.
             try {
                 const purchaseContents: Array<{id: string; quantity: number}> = order.items.map((item) => {
