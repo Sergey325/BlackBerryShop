@@ -4,6 +4,7 @@ export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     await import("../sentry.server.config");
     purgeCatalogCacheAfterDeploy();
+    logMemoryUsage();
   }
 
   if (process.env.NEXT_RUNTIME === "edge") {
@@ -27,4 +28,18 @@ function purgeCatalogCacheAfterDeploy() {
       Sentry.captureException(error, {tags: {error_type: "deploy_cdn_purge_failed"}});
     }
   }, 60_000).unref();
+}
+
+// TEMPORARY: find out where memory grew after recent deploys. Remove after diagnosis.
+function logMemoryUsage() {
+  if (process.env.NEXT_PHASE === "phase-production-build") return;
+
+  const toMb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+  const log = () => {
+    const {rss, heapTotal, heapUsed, external, arrayBuffers} = process.memoryUsage();
+    console.log(`[memory] rss=${toMb(rss)} heapTotal=${toMb(heapTotal)} heapUsed=${toMb(heapUsed)} external=${toMb(external)} arrayBuffers=${toMb(arrayBuffers)} MB`);
+  };
+
+  setTimeout(log, 10_000).unref();
+  setInterval(log, 5 * 60_000).unref();
 }
