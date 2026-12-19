@@ -134,9 +134,6 @@ export async function sendTelegramMessage(chatId: string, text: string, id: numb
 
 export async function notifyTelegramAdmins(order: TelegramOrder, receiptUrl?: string): Promise<void> {
     const admins: Array<{chatId: string}> = await prisma.telegramUser.findMany({
-        where: {
-            role: "ADMIN",
-        },
         select: {
             chatId: true,
         },
