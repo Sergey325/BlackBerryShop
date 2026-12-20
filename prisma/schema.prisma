@@ -243,7 +243,7 @@ model Order {
   userAgent              String?
   isWholesale            Boolean        @default(false)
   paidAt                 DateTime?
-  packedAt               DateTime?
+  shippedAt              DateTime?
   discountAmount         Float?
   discountPercentApplied Float?
   promoCodeId            Int?
