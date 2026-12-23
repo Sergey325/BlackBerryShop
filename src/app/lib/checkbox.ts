@@ -358,7 +358,7 @@ function hasTestMarker(values: Array<string | null | undefined>): boolean {
 
 function assertProductionShift(shift: CheckboxShiftResponse): void {
     if (
-        process.env.NODE_ENV === "production" &&
+        process.env.NEXT_PUBLIC_APP_ENV === "production" &&
         hasTestMarker([
             shift.initial_transaction?.response_id,
             shift.cash_register?.fiscal_number,
